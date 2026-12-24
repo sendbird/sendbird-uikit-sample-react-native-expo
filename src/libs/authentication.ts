@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAsyncLayoutEffect } from '@sendbird/uikit-utils';
 import { mmkv } from '../App';
+// Stored on the device. Don't add the access token here.
 interface SimpleCredential {
   userId: string;
   nickname?: string;
@@ -52,14 +53,15 @@ const createAuthManager = (credStorage: CredentialStorageInterface) => {
 };
 
 export const authManager = createAuthManager(new CredentialStorage());
-export const useAppAuth = (onAutonomousSignIn?: (cred: SimpleCredential) => Promise<void>) => {
+// `onStoredCredential` receives the user who signed in last, so the sign-in screen can fill in the user ID and nickname.
+export const useAppAuth = (onStoredCredential?: (cred: SimpleCredential) => void) => {
   const [loading, setLoading] = useState(true);
 
   useAsyncLayoutEffect(async () => {
     await authManager
       .getAuthentication()
-      .then(async (response) => {
-        if (response) await onAutonomousSignIn?.(response);
+      .then((response) => {
+        if (response) onStoredCredential?.(response);
       })
       .finally(() => setLoading(false));
   }, []);
